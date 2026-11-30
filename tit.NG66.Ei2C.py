@@ -39,6 +39,12 @@ import pandas as pd
 
 geckoappversion = "v.NG66.Ei2C"
 
+"""
+"Cuando las campanas marquen las doce, volverás al presente: el único espacio-tiempo en donde puedes realmente existir.
+El Delorean no tiene combustible para el pasado ni para el futuro. Solo para el ahora. A las doce, sin excepción, el viaje termina."
+"""
+
+
 class TimeThread(QThread):
     """
     Al sacar el lazo del tiempo del hilo principal de la interfaz,
@@ -74,6 +80,7 @@ class TimeisTime(QWidget):
         # El Delorean arranca clavado en el "Presente" de la máquina
         self.current_calendar_year = datetime.now().year
         self.current_calendar_month = datetime.now().month
+        self._ultimo_dia_calendario = None  # 🎯 Para detectar cambio de día
         
         # Especial UI transparente
         self.setWindowFlags(Qt.WindowStaysOnTopHint)  # siempre arriba
@@ -412,6 +419,14 @@ class TimeisTime(QWidget):
         self.hora_display.setText(current_time)
         self.date_display.setText(current_date)
         self.setWindowTitle(f"{current_date} | {current_time} | {self.version}")
+
+        # Leo Bravo Fix 30/11/26 11:19 for MTT2 (change calendar current day)
+        if current_date != self._ultimo_dia_calendario:
+            self._ultimo_dia_calendario = current_date
+            now = datetime.now()
+            self.current_calendar_year = now.year
+            self.current_calendar_month = now.month
+            self.update_calendar()
 
     # <Función para obtener una frase aleatoria>
     def obtener_frase(self):
